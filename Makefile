@@ -5,11 +5,15 @@ WFLAGS = -Wall -Wextra -Wpedantic -Werror \
 	-Wno-missing-field-initializers \
 	-Wno-unused-parameter \
 	-Wno-unused-function
+LFLAGS = -lavformat -lavutil -lm -lpthread -ldl
 
 all: build run
 
 build: src/*.c src/*.h
-	$(CC) $(STD) $(CFLAGS) $(WFLAGS) src/*.c -isystem include -o build/mp
+	$(CC) $(STD) $(CFLAGS) $(WFLAGS) src/*.c \
+	-isystem include \
+	-o build/mp \
+	$(LFLAGS)
 
 run: build
 	./build/mp

@@ -1,11 +1,27 @@
 #ifndef MP_COMMON_H
 #define MP_COMMON_H
 
+// STL
+#include <assert.h>
+#include <fcntl.h>
+#include <limits.h>
+#include <poll.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
+#include <sys/types.h>
+#include <termios.h>
+#include <unistd.h>
+
+// other
+// #include "miniaudio.h" // for loading + playing songs
+// #include "stb_image.h" // for album art
+
+#include <libavformat/avformat.h>
+#include <libavutil/dict.h>
 
 // TUI library
 #define TB_OPT_ATTR_W 32

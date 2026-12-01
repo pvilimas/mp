@@ -3,12 +3,23 @@
 
 #include "common.h"
 
+typedef enum
+{
+    WT_TEXT,
+    WT_RICH_TEXT,
+    WT_SOLID_BLOCK,
+    WT_PLAYING_DATA,
+    WT_ALBUM_ART,
+    WT_QUEUE_LIST,
+} WidgetType;
+
 // typedef enum {
 //     TO_CUTOFF,
 //     // TO_ELLIPSIS,
 //     // TO_MARQUEE
 // } TextOverflowMode;
 
+// a single line of text with no color formatting
 typedef struct
 {
     // the text to write
@@ -27,6 +38,7 @@ typedef struct
     uintattr_t bg;
 } RichChar;
 
+// a single line of text with color formatting
 typedef struct
 {
     // the characters to write, one cell each
@@ -36,11 +48,30 @@ typedef struct
     int length;
 } RichTextWidget;
 
-typedef enum
+// a solid rectangle of the same character, fg color, and bg color
+typedef struct
 {
-    WT_TEXT,
-    WT_RICH_TEXT,
-} WidgetType;
+    RichChar rc;
+} SolidBlockWidget;
+
+// a picture drawn in the terminal for the album art of a song
+typedef struct
+{
+    // cells of empty space kept between the art and every edge of the widget
+    int padding;
+} AlbumArtWidget;
+
+// information about the currently playing song
+typedef struct
+{
+    int unused;
+} PlayingDataWidget;
+
+// the list of queued songs
+typedef struct
+{
+    int unused;
+} QueueListWidget;
 
 typedef struct
 {
@@ -61,28 +92,30 @@ typedef struct
     // is the widget currently visible and interactive?
     bool visible;
 
-    union {
+    union
+    {
         TextWidget text;
         RichTextWidget rich_text;
+        SolidBlockWidget solid_block;
+        PlayingDataWidget playing_data;
+        AlbumArtWidget album_art;
+        QueueListWidget queue_list;
     };
 } Widget;
-
-// hash of a widget name, used as the widget key
-u32 mp_hash_name(const char* name);
 
 // index of the widget with this key in MP.widgets, -1 if none
 int mp_widget_index(u32 key_hash);
 
-// higher z = higher in the stack
-void mp_create_widget(const char* name, Widget w);
-Widget* mp_get_widget(const char* name);
-void mp_delete_widget(const char* name);
+// higher z = higher in the stack - returns true if success
+bool mp_widget_create(const char* name, Widget widget);
+Widget* mp_widget_get(const char* name);
+void mp_widget_delete(const char* name);
 
 // control widget visibility
-void mp_show_widget(const char* name);
-void mp_hide_widget(const char* name);
+void mp_widget_show(const char* name);
+void mp_widget_hide(const char* name);
 
 // draw a widget to the screen, hidden widgets are skipped
-void mp_blit_widget(Widget* w);
+void mp_widget_blit(Widget* widget);
 
 #endif // MP_WIDGET_H
